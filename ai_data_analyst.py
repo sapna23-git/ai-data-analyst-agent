@@ -127,6 +127,34 @@ if uploaded_file is not None and "gemini_key" in st.session_state:
         # Initialize code storage in session state
         if "generated_code" not in st.session_state:
             st.session_state.generated_code = None
+
+        # AI Dataset Summary
+        st.subheader("🤖 AI Dataset Summary")
+
+        if st.button("Generate AI Summary"):
+            with st.spinner("Analyzing your dataset..."):
+                summary_prompt = f"""
+                Analyze the uploaded dataset and provide a concise summary.
+
+                Dataset columns: {columns}
+
+                Number of rows: {df.shape[0]}
+                Number of columns: {df.shape[1]}
+                Missing values: {df.isnull().sum().sum()}
+
+                Provide:
+                1. A brief description of the dataset.
+                2. Important numerical insights.
+                3. Important categorical insights.
+                4. Any data-quality issues.
+                """
+
+                summary_response = data_analyst_agent.run(summary_prompt)
+
+                if hasattr(summary_response, "content"):
+                    st.markdown(summary_response.content)
+                else:
+                    st.markdown(str(summary_response))    
         
         # Main query input widget
         user_query = st.text_area("Ask a query about the data:")
