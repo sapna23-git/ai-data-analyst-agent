@@ -134,30 +134,47 @@ if uploaded_file is not None and "gemini_key" in st.session_state:
         if st.button("Generate AI Summary"):
             with st.spinner("Analyzing your dataset..."):
                 summary_prompt = f"""
-                Analyze the uploaded dataset and provide a concise summary.
+Analyze the uploaded dataset and provide a concise, accurate summary.
 
-                Dataset columns: {columns}
+Dataset columns: {columns}
+Number of rows: {df.shape[0]}
+Number of columns: {df.shape[1]}
+Missing values: {df.isnull().sum().sum()}
 
-                Number of rows: {df.shape[0]}
-                Number of columns: {df.shape[1]}
-                Missing values: {df.isnull().sum().sum()}
+Provide the following sections:
 
-                Provide:
-                1. A brief description of the dataset.
-                2. Important numerical insights.
-                3. Important categorical insights.
-                4. Any data-quality issues.
-                """
+### 1. Dataset Overview
+Briefly describe the dataset.
+
+### 2. Numerical Insights
+Mention important statistics such as averages, minimums, maximums, and useful comparisons.
+
+### 3. Categorical Insights
+Mention important patterns, counts, or distributions in categorical columns.
+
+### 4. Data Quality
+Mention missing values or other obvious data-quality issues.
+
+IMPORTANT FORMATTING RULES:
+- Use simple Markdown.
+- Use bullet points.
+- Use plain numbers such as 50000 or 71500.
+- Do not use LaTeX.
+- Do not use special mathematical symbols.
+- Do not put asterisks inside numbers.
+- Keep the response concise and easy to read.
+"""
 
                 summary_response = data_analyst_agent.run(summary_prompt)
 
                 if hasattr(summary_response, "content"):
                     st.markdown(summary_response.content)
                 else:
-                    st.markdown(str(summary_response))    
-        
+                    st.markdown(str(summary_response))
+
         # Main query input widget
         user_query = st.text_area("Ask a query about the data:")
+        
         
         # Add info message about terminal output
         st.info("💡 Check your terminal for a clearer output of the agent's response")
