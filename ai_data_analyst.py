@@ -81,7 +81,18 @@ if uploaded_file is not None and "gemini_key" in st.session_state:
 
         with col3:
             st.metric("Missing Values", df.isnull().sum().sum())  # Use st.dataframe for an interactive table
-        
+
+        # Data Quality Report
+        st.subheader("🔍 Data Quality Report")
+
+        quality_report = pd.DataFrame({
+            "Column": df.columns,
+            "Data Type": df.dtypes.astype(str),
+            "Missing Values": df.isnull().sum(),
+            "Unique Values": df.nunique()
+        })
+
+        st.dataframe(quality_report, use_container_width=True)
         # Display the columns of the uploaded data
         st.write("Uploaded columns:", columns)
         
