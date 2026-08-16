@@ -95,6 +95,14 @@ if uploaded_file is not None and "gemini_key" in st.session_state:
         st.dataframe(quality_report, use_container_width=True)
         # Display the columns of the uploaded data
         st.write("Uploaded columns:", columns)
+        # Data Visualization
+        st.subheader("📈 Average Salary by Department")
+
+        if "Department" in df.columns and "Salary" in df.columns:
+            avg_salary = df.groupby("Department")["Salary"].mean()
+            st.bar_chart(avg_salary)
+        else:
+            st.info("Salary and Department columns are required for this chart.")
         
         # Initialize DuckDbTools
         duckdb_tools = DuckDbTools()
