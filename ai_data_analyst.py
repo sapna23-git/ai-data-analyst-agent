@@ -67,7 +67,20 @@ if uploaded_file is not None and "gemini_key" in st.session_state:
     if temp_path and columns and df is not None:
         # Display the uploaded data as a table
         st.write("Uploaded Data:")
-        st.dataframe(df)  # Use st.dataframe for an interactive table
+        st.dataframe(df)
+        # Dataset overview
+        st.subheader("📊 Dataset Overview")
+
+        col1, col2, col3 = st.columns(3)
+
+        with col1:
+            st.metric("Rows", df.shape[0])
+
+        with col2:
+            st.metric("Columns", df.shape[1])
+
+        with col3:
+            st.metric("Missing Values", df.isnull().sum().sum())  # Use st.dataframe for an interactive table
         
         # Display the columns of the uploaded data
         st.write("Uploaded columns:", columns)
