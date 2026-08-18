@@ -140,6 +140,16 @@ if uploaded_file is not None and "gemini_key" in st.session_state:
         else:
             st.info("Age column is required for this visualization.")
 
+        # Employee Count by Department
+        st.subheader("👥 Employee Count by Department")
+
+        if "Department" in df.columns:
+            department_count = df["Department"].value_counts()
+
+            st.bar_chart(department_count)
+        else:
+            st.info("Department column is required for this visualization.")
+        
         # Initialize DuckDbTools
         duckdb_tools = DuckDbTools()
         
