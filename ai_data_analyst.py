@@ -68,16 +68,30 @@ with st.sidebar:
 # File upload widget
 uploaded_file = st.file_uploader("Upload a CSV or Excel file", type=["csv", "xlsx"])
 
+# File size validation
+if uploaded_file is not None:
+    file_size_mb = uploaded_file.size / (1024 * 1024)
+
+    if file_size_mb > 50:
+        st.error("❌ File is too large. Please upload a file smaller than 50 MB.")
+        st.stop()
+        
 if uploaded_file is not None and "gemini_key" in st.session_state:
     # Preprocess and save the uploaded file
     temp_path, columns, df = preprocess_and_save(uploaded_file)
     
     if temp_path and columns and df is not None:
-        # Display the uploaded data as a table
+
+        # Validate uploaded dataset
+        if df.empty:
+            st.error("❌ The uploaded file contains no data.")
+            st.stop()
        
         # Dataset overview
         st.subheader("📊 Dataset Overview")
+
         st.header("🔎 Explore Your Data")
+    
         # Department Filter
         st.subheader("🔎 Filter Data")
 
@@ -330,7 +344,10 @@ IMPORTANT FORMATTING RULES:
                         st.subheader("📊 Salary Comparison")
                         st.bar_chart(chart_data)
                 
-                    
                 except Exception as e:
-                    st.error(f"Error generating response from the agent: {e}")
-                    st.error("Please try rephrasing your query or check if the data format is correct.")
+                    st.error("❌ Unable to analyze your query.")
+                    st.info(
+                        "Please check your Gemini API key, make sure your dataset is valid, "
+                        "or try asking your question in a different way."
+                    )    
+               
