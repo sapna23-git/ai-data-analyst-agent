@@ -178,12 +178,20 @@ IMPORTANT FORMATTING RULES:
 """
 
                 summary_response = data_analyst_agent.run(summary_prompt)
-
                 if hasattr(summary_response, "content"):
-                    st.markdown(summary_response.content)
+                    summary_content = summary_response.content
                 else:
-                    st.markdown(str(summary_response))
+                    summary_content = str(summary_response)
 
+                st.markdown(summary_content)
+
+                st.download_button(
+                    label="📥 Download AI Summary",
+                    data=summary_content,
+                    file_name="ai_dataset_summary.txt",
+                    mime="text/plain"
+                )
+               
         # Main query input widget
         user_query = st.text_area("Ask a query about the data:")
         
