@@ -7,6 +7,13 @@ from agno.models.google import Gemini
 from agno.tools.duckdb import DuckDbTools
 from agno.tools.pandas import PandasTools
 
+# Page configuration
+st.set_page_config(
+    page_title="AI Data Analyst",
+    page_icon="📊",
+    layout="wide"
+)
+
 # Function to preprocess and save the uploaded file
 def preprocess_and_save(file):
     try:
@@ -42,7 +49,8 @@ def preprocess_and_save(file):
         return None, None, None
 
 # Streamlit app
-st.title("📊 Data Analyst Agent")
+st.title("📊 AI Data Analyst")
+st.caption("Upload your dataset, explore insights, visualize trends, and ask questions using AI.")
 
 # Sidebar for API keys
 # Sidebar for API keys
@@ -69,6 +77,7 @@ if uploaded_file is not None and "gemini_key" in st.session_state:
        
         # Dataset overview
         st.subheader("📊 Dataset Overview")
+        st.header("🔎 Explore Your Data")
         # Department Filter
         st.subheader("🔎 Filter Data")
 
@@ -134,6 +143,8 @@ if uploaded_file is not None and "gemini_key" in st.session_state:
         st.dataframe(quality_report, use_container_width=True)
         # Display the columns of the uploaded data
         st.write("Uploaded columns:", columns)
+
+        st.header("📊 Data Visualizations")
         # Data Visualization
         st.subheader("📈 Average Salary by Department")
 
@@ -226,6 +237,7 @@ if uploaded_file is not None and "gemini_key" in st.session_state:
         if "generated_code" not in st.session_state:
             st.session_state.generated_code = None
 
+        st.header("🤖 AI Analysis")
         # AI Dataset Summary
         st.subheader("🤖 AI Dataset Summary")
 
