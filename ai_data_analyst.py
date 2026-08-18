@@ -87,6 +87,26 @@ if uploaded_file is not None and "gemini_key" in st.session_state:
         else:
             filtered_df = df.copy()
 
+        # Age Range Filter
+        if "Age" in filtered_df.columns:
+           min_age = int(filtered_df["Age"].min())
+           max_age = int(filtered_df["Age"].max())
+
+           if min_age < max_age:
+                selected_age_range = st.slider(
+                    "Select Age Range",
+                    min_value=min_age,
+                    max_value=max_age,
+                    value=(min_age, max_age)
+                )
+
+                filtered_df = filtered_df[
+                    filtered_df["Age"].between(
+                    selected_age_range[0],
+                    selected_age_range[1]
+                    )
+                ]   
+
         # Display filtered data
         st.write("Uploaded Data:")
         st.dataframe(filtered_df, use_container_width=True)
