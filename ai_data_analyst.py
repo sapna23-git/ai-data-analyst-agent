@@ -120,7 +120,19 @@ if uploaded_file is not None and "gemini_key" in st.session_state:
                  api_key=st.session_state.gemini_key
             ),
             tools=[duckdb_tools, PandasTools()],
-            system_message="You are an expert data analyst. Use the 'uploaded_data' table to answer user queries. Generate SQL queries using DuckDB tools to solve the user's query. Provide clear and concise answers with the results.",
+           system_message="""
+           You are an expert data analyst.
+
+           Use the 'uploaded_data' table to answer user questions.
+
+           Instructions:
+           - Generate SQL queries using DuckDB tools when needed.
+           - Give clear and concise answers. 
+           - Use accurate calculations from the uploaded data.
+           - When the user asks for comparisons, trends, distributions, averages, counts, or other analysis that could benefit from a chart, mention that a visualization would be useful.
+           - Do not invent data.
+           - Base your answers only on the uploaded dataset.
+           """,
             markdown=True,
         )
         
@@ -197,6 +209,20 @@ IMPORTANT FORMATTING RULES:
 
                     # Display the response in Streamlit
                     st.markdown(response_content)
+                    # Generate visualization for salary comparison queries
+                    if (
+                        "salary" in user_query.lower()
+                        and "department" in user_query.lower()
+                        and ("average" in user_query.lower() or "avg" in user_query.lower())
+                    ):
+                        chart_data = (
+                            df.groupby("Department")["Salary"]
+                            .mean()
+                            .sort_values(ascending=False)
+                        )
+
+                        st.subheader("📊 Salary Comparison")
+                        st.bar_chart(chart_data)
                 
                     
                 except Exception as e:
