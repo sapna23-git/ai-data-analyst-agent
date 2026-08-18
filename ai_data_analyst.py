@@ -108,10 +108,22 @@ if uploaded_file is not None and "gemini_key" in st.session_state:
         st.subheader("📊 Salary Distribution")
 
         if "Salary" in df.columns:
-            st.bar_chart(df["Salary"].value_counts().sort_index())
+           salary_data = df["Salary"].dropna()
+
+           if len(salary_data) > 1:
+              hist_data = pd.cut(
+              salary_data,
+              bins=5
+              ).value_counts().sort_index()
+
+              hist_data.index = hist_data.index.astype(str)
+
+              st.bar_chart(hist_data)
+           else:
+              st.info("Not enough salary data to create a histogram.")
         else:
             st.info("Salary column is required for this visualization.")
-
+       
         # Initialize DuckDbTools
         duckdb_tools = DuckDbTools()
         
