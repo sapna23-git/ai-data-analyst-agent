@@ -123,7 +123,23 @@ if uploaded_file is not None and "gemini_key" in st.session_state:
               st.info("Not enough salary data to create a histogram.")
         else:
             st.info("Salary column is required for this visualization.")
-       
+
+        # Age Distribution
+        st.subheader("👥 Age Distribution")
+
+        if "Age" in df.columns:
+            age_data = df["Age"].dropna()
+
+            if len(age_data) > 1:
+               age_hist = pd.cut(age_data, bins=5).value_counts().sort_index()
+               age_hist.index = age_hist.index.astype(str)
+
+               st.bar_chart(age_hist)
+            else:
+                st.info("Not enough age data to create a distribution chart.")
+        else:
+            st.info("Age column is required for this visualization.")
+
         # Initialize DuckDbTools
         duckdb_tools = DuckDbTools()
         
