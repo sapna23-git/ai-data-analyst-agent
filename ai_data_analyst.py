@@ -66,11 +66,30 @@ if uploaded_file is not None and "gemini_key" in st.session_state:
     
     if temp_path and columns and df is not None:
         # Display the uploaded data as a table
-        st.write("Uploaded Data:")
-        st.dataframe(df)
+       
         # Dataset overview
         st.subheader("📊 Dataset Overview")
+        # Department Filter
+        st.subheader("🔎 Filter Data")
 
+        if "Department" in df.columns:
+            departments = ["All"] + sorted(df["Department"].dropna().unique().tolist())
+
+            selected_department = st.selectbox(
+                "Select Department",
+                departments
+            )
+
+            if selected_department == "All":
+               filtered_df = df.copy()
+            else:
+                filtered_df = df[df["Department"] == selected_department]
+        else:
+            filtered_df = df.copy()
+
+        # Display filtered data
+        st.write("Uploaded Data:")
+        st.dataframe(filtered_df, use_container_width=True)
         col1, col2, col3 = st.columns(3)
 
         with col1:
@@ -98,9 +117,10 @@ if uploaded_file is not None and "gemini_key" in st.session_state:
         # Data Visualization
         st.subheader("📈 Average Salary by Department")
 
-        if "Department" in df.columns and "Salary" in df.columns:
-            avg_salary = df.groupby("Department")["Salary"].mean()
-            st.bar_chart(avg_salary)
+        if "Department" in filtered_df.columns and "Salary" in filtered_df.columns:
+           avg_salary = filtered_df.groupby("Department")["Salary"].mean()
+           st.bar_chart(avg_salary)
+   
         else:
             st.info("Salary and Department columns are required for this chart.")
 
@@ -108,19 +128,19 @@ if uploaded_file is not None and "gemini_key" in st.session_state:
         st.subheader("📊 Salary Distribution")
 
         if "Salary" in df.columns:
-           salary_data = df["Salary"].dropna()
+            salary_data = filtered_df["Salary"].dropna()
 
-           if len(salary_data) > 1:
-              hist_data = pd.cut(
-              salary_data,
-              bins=5
-              ).value_counts().sort_index()
+            if len(salary_data) > 1:
+               hist_data = pd.cut(
+               salary_data,
+               bins=5
+               ).value_counts().sort_index()
 
-              hist_data.index = hist_data.index.astype(str)
+               hist_data.index = hist_data.index.astype(str)
 
-              st.bar_chart(hist_data)
-           else:
-              st.info("Not enough salary data to create a histogram.")
+               st.bar_chart(hist_data)
+            else:
+                st.info("Not enough salary data to create a histogram.")
         else:
             st.info("Salary column is required for this visualization.")
 
@@ -128,7 +148,7 @@ if uploaded_file is not None and "gemini_key" in st.session_state:
         st.subheader("👥 Age Distribution")
 
         if "Age" in df.columns:
-            age_data = df["Age"].dropna()
+            age_data = filtered_df["Age"].dropna()
 
             if len(age_data) > 1:
                age_hist = pd.cut(age_data, bins=5).value_counts().sort_index()
@@ -144,9 +164,9 @@ if uploaded_file is not None and "gemini_key" in st.session_state:
         st.subheader("👥 Employee Count by Department")
 
         if "Department" in df.columns:
-            department_count = df["Department"].value_counts()
+           department_count = filtered_df["Department"].value_counts()
 
-            st.bar_chart(department_count)
+           st.bar_chart(department_count)
         else:
             st.info("Department column is required for this visualization.")
         
