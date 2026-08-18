@@ -103,7 +103,15 @@ if uploaded_file is not None and "gemini_key" in st.session_state:
             st.bar_chart(avg_salary)
         else:
             st.info("Salary and Department columns are required for this chart.")
-        
+
+        # Salary Distribution
+        st.subheader("📊 Salary Distribution")
+
+        if "Salary" in df.columns:
+            st.bar_chart(df["Salary"].value_counts().sort_index())
+        else:
+            st.info("Salary column is required for this visualization.")
+
         # Initialize DuckDbTools
         duckdb_tools = DuckDbTools()
         
